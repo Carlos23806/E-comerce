@@ -25,11 +25,7 @@ urlpatterns = [
     path('cart/add/<int:product_id>/', views.add_to_cart, name='add_to_cart'),
     path('cart/update/', views.update_cart, name='update_cart'),
     path('cart/remove/<int:item_id>/', views.remove_from_cart, name='remove_from_cart'),
-    
-    # Agregar esta ruta antes de las rutas del panel de admin
     path('product/<int:product_id>/', views.view_product, name='view_product'),
-    
-    # Admin routes
     path('panel/users/', views.admin_users, name='admin_users'),
     path('panel/user/<int:user_id>/detail/', views.admin_user_detail, name='admin_user_detail'),
     path('panel/user/<int:user_id>/edit/', views.admin_user_edit, name='admin_user_edit'),
@@ -40,6 +36,7 @@ urlpatterns = [
     path('panel/user/<int:user_id>/product/<int:product_id>/delete/', 
         views.admin_product_delete, 
         name='admin_product_delete'),
+    path('cart/checkout/', views.process_checkout, name='process_checkout'),
 ]
 
 if settings.DEBUG:

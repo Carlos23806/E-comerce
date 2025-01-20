@@ -1,7 +1,7 @@
 :root {
     --color-primary: #4ecdc4;
     --color-intermediate-one: #45b7d1;
-    --color-secondary:  #4ecdc4;
+    --color-secondary: #4ecdc4;
     --color-intermediate-two: #4C9AE4;
     --color-tertiary: #7CC0E5;
     --color-intermediate-three: #0098C6;
@@ -15,10 +15,8 @@ footer {
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    background: linear-gradient(351deg,
-            rgba(0, 94, 204, 1) 50%,
-            rgba(44, 117, 204, 1) 75%,
-            rgba(106, 151, 204, 1) 100%);
+    background: rgb(78,205,196);
+    background: linear-gradient(90deg, rgba(78, 205, 196, 1) 0%, rgba(69, 183, 209, 1) 25%, rgba(78, 205, 196, 1) 50%, rgba(76, 154, 228, 1) 75%, rgba(124, 192, 229, 1) 100%);
     position: relative;
     padding: 40px 20px;
     box-sizing: border-box;
@@ -120,7 +118,8 @@ footer::before {
 .info-footer ul li img {
     width: 24px;
     height: 24px;
-    filter: brightness(0) invert(1); /* Convierte los iconos a color blanco */
+    filter: brightness(0) invert(1);
+    /* Convierte los iconos a color blanco */
 }
 
 .whatsappIcon,

@@ -224,6 +224,44 @@ def cart_view(request):
     return render(request, 'pages/Cart.html', {'cart_items': cart_items, 'total_price': total_price})
 
 @login_required(login_url='mylog:login_register')
+def process_checkout(request):
+    if request.method == 'POST':
+        try:
+            cart_items = Cart.objects.filter(user=request.user, active=True)
+            
+            # Actualizar el stock de cada producto
+            for item in cart_items:
+                product = item.product
+                if product.stock >= item.quantity:
+                    product.stock -= item.quantity
+                    product.save()
+                else:
+                    return JsonResponse({
+                        'success': False,
+                        'message': f'Stock insuficiente para {product.name}'
+                    })
+            
+            # Desactivar los items del carrito
+            cart_items.update(active=False)
+            
+            return JsonResponse({
+                'success': True,
+                'message': 'Compra realizada con éxito'
+            })
+            
+        except Exception as e:
+            return JsonResponse({
+                'success': False,
+                'message': str(e)
+            })
+            
+    return JsonResponse({
+        'success': False,
+        'message': 'Método no permitido'
+    })
+
+
+@login_required(login_url='mylog:login_register')
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     quantity = int(request.POST.get('quantity', 1))

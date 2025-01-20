@@ -45,5 +45,20 @@
         {% endif %}
     </div>
 </div>
+
+<!-- Modal de Confirmación -->
+<div id="confirmationModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Confirmación de Pago</h2>
+        <p>¿Seguro que deseas proceder al pago?</p>
+        <div id="modalMessage" style="display: none; margin: 10px 0;"></div>
+        <div class="modal-buttons">
+            <button id="confirmCheckout" class="confirm-btn">Confirmar</button>
+            <button id="cancelCheckout" class="cancel-btn">Cancelar</button>
+        </div>
+    </div>
+</div>
+
 <script src="{% static 'js/Cart.js' %}"></script>
 {% endblock %}
