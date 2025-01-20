@@ -22,7 +22,7 @@
         <div class="product-info">
             <h1 class="product-title">{{ product.name }}</h1>
             <div class="product-meta">
-                <p class="price">Precio: ${{ product.price }}</p>
+                <p class="price">Precio: {{ product.get_price_cop }} </p>
                 <p class="stock {% if product.stock < 10 %}low-stock{% endif %}">
                     Stock disponible: {{ product.stock }}
                 </p>

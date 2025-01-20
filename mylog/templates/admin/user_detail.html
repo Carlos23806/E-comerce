@@ -4,27 +4,16 @@
 {% block title %}Detalles de Usuario{% endblock %}
 
 {% block content %}
+<head>
+    <link rel="stylesheet" href="{% static 'styles/Admin/user_detail.css' %}">
+</head>
 <div class="admin-panel">
     <div class="header-actions">
         <h2>Detalles del Usuario</h2>
         <a href="{% url 'mylog:admin_users' %}" class="btn-back">Volver a la lista</a>
     </div>
-    
-    <div class="search-container">
-        <input type="text" id="userSearch" placeholder="Buscar usuario..." class="search-input">
-    </div>
 
     <div class="users-table">
-        <table>
-            <thead>
-                <tr>
-                    <th>Usuario</th>
-                    <th>Nombre</th>
-                    <th>Email</th>
-                    <th>Rol</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
             <tbody>
                 {% for user in users %}
                 <tr class="user-row">
@@ -42,7 +31,6 @@
                 </tr>
                 {% endfor %}
             </tbody>
-        </table>
     </div>
 
     <form method="POST" enctype="multipart/form-data">
@@ -97,7 +85,13 @@
                 <h4>{{ product.name }}</h4>
                 <p>Stock: {{ product.stock }}</p>
                 <p>Precio: ${{ product.price }}</p>
+                <a href="{% url 'mylog:admin_product_edit' %}" class="btn-edit">Modificar</a>
+                <form action="{% url 'mylog:admin_product_delete' %}" method="POST" class="product-actions">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-delete">Eliminar</button>
+                </form>
             </div>
+            
             {% empty %}
             <p>Este usuario no tiene productos registrados.</p>
             {% endfor %}

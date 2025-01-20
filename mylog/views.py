@@ -366,12 +366,19 @@ def admin_user_delete(request, user_id):
 
 @login_required(login_url='mylog:login_register')
 def admin_product_edit(request, user_id, product_id):
+    # Verificar que el usuario tiene permisos de admin
     if request.user.role != 2:
         messages.error(request, 'No tienes permisos de administrador')
         return redirect('mylog:home')
-    
-    product = get_object_or_404(Product, id=product_id, user_id=user_id)
-    
+
+    # Obtener el producto correspondiente al product_id y al user_id
+    try:
+        product = get_object_or_404(Product, id=product_id, user_id=user_id)
+    except Product.DoesNotExist:
+        messages.error(request, 'Producto no encontrado o no perteneciente al usuario.')
+        return redirect('mylog:admin_user_detail', user_id=user_id)
+
+    # Procesar la actualización del producto
     if request.method == 'POST':
         try:
             product.name = request.POST.get('name')
@@ -379,17 +386,21 @@ def admin_product_edit(request, user_id, product_id):
             product.price = Decimal(request.POST.get('price'))
             product.stock = int(request.POST.get('stock'))
             product.features = request.POST.get('features')
-            
+
+            # Si hay una imagen en el formulario, actualizarla
             if 'imgs' in request.FILES:
                 product.imgs = request.FILES['imgs']
-                
-            product.save()
+
+            product.save()  # Guardar los cambios
             messages.success(request, 'Producto actualizado exitosamente')
             return redirect('mylog:admin_user_detail', user_id=user_id)
         except Exception as e:
-            messages.error(request, f'Error al actualizar producto: {str(e)}')
-            
+            messages.error(request, f'Error al actualizar el producto: {str(e)}')
+
+    # Si el formulario no es POST, renderizar la vista con el producto
     return render(request, 'admin/user_product.html', {'product': product})
+
+
 
 @login_required(login_url='mylog:login_register')
 def admin_product_delete(request, user_id, product_id):

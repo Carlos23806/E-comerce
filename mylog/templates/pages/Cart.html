@@ -1,5 +1,6 @@
 {% extends 'layouts/Headers.html' %}
 {% load static %}
+{% load humanize %}
 
 {% block title %}Carrito{% endblock %}
 
@@ -18,14 +19,14 @@
                 <div class="item-details">
                     <div class="item-info">
                         <h3>{{ item.product.name }}</h3>
-                        <p class="price">Precio: ${{ item.product.price }}</p>
+                        <p class="price">Precio: ${{ item.product.get_price_cop }}</p>
                         <p class="price">Stock: {{ item.product.stock }}</p>
                     </div>
                     <div class="item-actions">
                         <div class="quantity-control">
                             <input type="number" name="quantity-{{ item.id }}" min="1" max="{{ item.product.stock }}" value="{{ item.quantity }}">
                         </div>
-                        <p class="total">Total: ${{ item.total_price }}</p>
+                        <p class="total">Total: ${{ item.total_price|floatformat:0|intcomma }} COP</p>
                         <form action="{% url 'mylog:remove_from_cart' item.id %}" method="POST" class="remove-form">
                             {% csrf_token %}
                             <button type="submit" class="remove-btn">Eliminar</button>
@@ -39,7 +40,7 @@
         </div>
         {% if cart_items %}
         <div class="cart-total">
-            <h3>Total: ${{ total_price }}</h3>
+            <h3>Total: ${{ total_price|floatformat:0|intcomma }} COP</h3>
             <button class="checkout-btn">Proceder al Pago</button>
         </div>
         {% endif %}

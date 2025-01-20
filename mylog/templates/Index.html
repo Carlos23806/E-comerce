@@ -1,5 +1,6 @@
 {% extends 'layouts/Headers.html' %}
 {% load static %}
+{% load humanize %}
 
 {% block content %}
 
@@ -53,7 +54,7 @@
                 <h1 class="title">{{ product.name }}</h1>
                 <p class="Description">{{ product.description }}</p>
                 <p class="Stock">Stock: {{ product.stock }}</p>
-                <p class="Price">Precio: ${{ product.price }}</p>
+                <p class="Price">Precio: {{ product.get_price_cop }} COP</p>
                 <form action="{% url 'mylog:add_to_cart' product.id %}" method="POST" class="add-to-cart-form">
                     {% csrf_token %}
                     <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" class="quantity-input">

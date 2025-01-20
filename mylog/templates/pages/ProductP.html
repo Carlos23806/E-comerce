@@ -16,7 +16,7 @@
             <h1 class="title">{{ product.name }}</h1>
             <p class="Description">{{ product.description }}</p>
             <p class="Stock">Stock: {{ product.stock }}</p>
-            <p class="Price">Precio: ${{ product.price }}</p>
+            <p class="Price">Precio: {{ product.get_price_cop }}</p>
             <div class="actions">
                 <a href="{% url 'mylog:edit_product' product.id %}" class="edit-btn">Modificar</a>
                 <form action="{% url 'mylog:delete_product' product.id %}" method="POST" class="delete-form">

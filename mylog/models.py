@@ -51,6 +51,9 @@ class Product(models.Model):
             if os.path.isfile(self.imgs.path):
                 os.remove(self.imgs.path)
         super().delete(*args, **kwargs)
+    
+    def get_price_cop(self):
+        return f"${self.price:,.0f} COP".replace(',', '.')
 
 
 class Category(models.Model):

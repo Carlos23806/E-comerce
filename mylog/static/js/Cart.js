@@ -38,8 +38,12 @@ function updateCartItem(input) {
         if (data.success) {
             const itemTotal = input.closest('.item-details').querySelector('.total');
             const cartTotal = document.querySelector('.cart-total h3');
-            itemTotal.textContent = `Total: $${data.item_total}`;  // Corrección aquí
-            cartTotal.textContent = `Total: $${data.cart_total}`;  // Corrección aquí
+            itemTotal.textContent = `Total: $${data.item_total}`; 
+            cartTotal.textContent = `Total: $${data.cart_total}`; 
+            const formattedItemTotal = new Intl.NumberFormat('es-CO').format(data.item_total);
+            const formattedCartTotal = new Intl.NumberFormat('es-CO').format(data.cart_total);
+            itemTotal.textContent = `Total: $${formattedItemTotal} COP`;
+            cartTotal.textContent = `Total: $${formattedCartTotal} COP`;
         }
     })
     .finally(() => {
