@@ -1,0 +1,70 @@
+{% extends 'layouts/HeaderP.html' %}
+{% load static %}
+
+{% block title %}Usuarios Registrados{% endblock %}
+
+{% block content %}
+<head>
+    <link rel="stylesheet" href="{% static 'styles/Admin/user_list.css' %}">
+</head>
+<div class="admin-panel">
+    <h2>Panel de Administración de Usuarios</h2>
+    <div class="header-actions">
+        <h2>Usuarios Registrados</h2>
+    </div>
+    
+    <div class="search-container">
+        <input type="text" id="userSearch" placeholder="Buscar usuario..." class="search-input">
+    </div>
+
+    <div class="users-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr class="user-row">
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.name }} {{ user.last_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{% if user.role == 1 %}Cliente{% else %}Administrador{% endif %}</td>
+                    <td class="actions">
+                        <a href="{% url 'mylog:admin_user_detail' user.id %}" class="btn-edit">Ver/Editar</a>
+                        <form method="POST" action="{% url 'mylog:admin_user_delete' user.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete" onclick="return confirm('¿Estás seguro de eliminar este usuario?')">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById('userSearch').addEventListener('input', function(e) {
+    const searchText = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.user-row');
+    
+    rows.forEach(row => {
+        const username = row.querySelector('td:first-child').textContent.toLowerCase();
+        const name = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        const email = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+        
+        if (username.includes(searchText) || name.includes(searchText) || email.includes(searchText)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

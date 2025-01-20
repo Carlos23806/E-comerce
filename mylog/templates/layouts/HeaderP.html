@@ -24,6 +24,12 @@
                     <img src="{% static 'icons/Svg/Products.svg' %}" alt="Products">
                     Mis Productos
                 </a>
+                {% if user.role == 2 %}
+                <a href="{% url 'mylog:admin_users' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+                    <img src="{% static 'icons/Svg/Users.svg' %}" alt="Users">
+                    Usuarios Registrados
+                </a>
+                {% endif %}
             </div>
 
             <div class="nav-footer">

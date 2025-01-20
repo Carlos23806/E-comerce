@@ -12,7 +12,7 @@
     <div class="hero-content">
         <h1>Bienvenido a Nuestra <span>Tienda</span></h1>
         <p>Descubre una amplia selección de productos de alta calidad.</p>
-        <a href="#productos" class="hero-cta">Explorar Productos</a>
+        <label class="hero-cta" id="exploreBtn">Explorar Productos</label>
     </div>
     <div class="carousel-indicators">
         <span class="indicator active"></span>
@@ -32,30 +32,36 @@
 </div>
 
 <div class="main-content">
-    {% if user.is_authenticated %}
-    <a class="LinkAddProduct" href="{% url 'mylog:addproduct' %}">
-        <button class="addProduct">
+    <div class="actions-container">
+        {% if user.is_authenticated %}
+        <a class="add-product-btn" href="{% url 'mylog:addproduct' %}">
             <img src="{% static 'icons/Svg/Agregar.Svg' %}" alt="">
-            Añadir un producto
-        </button>
-    </a>
-    {% endif %}
+            <span class="btn-text">Añadir un producto</span>
+        </a>
+        {% endif %}
+        
+        <div class="search-container">
+            <input type="text" id="productSearch" placeholder="Buscar productos..." class="search-input">
+        </div>
+    </div>
 
     <div class="contanerCard" id="productContainer">
         {% for product in products %}
-        <div class="card" style="display: none;">
-            <img src="{{ product.imgs.url }}" alt="{{ product.name }}">
-            <h1 class="title">{{ product.name }}</h1>
-            <p class="Description">{{ product.description }}</p>
-            <p class="Stock">Stock: {{ product.stock }}</p>
-            <p class="Price">Precio: ${{ product.price }}</p>
-            <form action="{% url 'mylog:add_to_cart' product.id %}" method="POST" class="add-to-cart-form">
-                {% csrf_token %}
-                <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" class="quantity-input">
-                <button type="submit" class="Buy">Añadir al Carrito</button>
-            </form>
-            <a class="MoreInfo" href="{{ product.name }}">Mas informacion de {{ product.name }}</a>
-        </div>
+            {% if product.user.id != user.id %}
+            <div class="card" style="display: none;">
+                <img src="{{ product.imgs.url }}" alt="{{ product.name }}">
+                <h1 class="title">{{ product.name }}</h1>
+                <p class="Description">{{ product.description }}</p>
+                <p class="Stock">Stock: {{ product.stock }}</p>
+                <p class="Price">Precio: ${{ product.price }}</p>
+                <form action="{% url 'mylog:add_to_cart' product.id %}" method="POST" class="add-to-cart-form">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" class="quantity-input">
+                    <button type="submit" class="Buy">Añadir al Carrito</button>
+                </form>
+                <a class="MoreInfo" href="{% url 'mylog:view_product' product.id %}">Mas información de {{ product.name }}</a>
+            </div>
+            {% endif %}
         {% endfor %}
     </div>
 
@@ -64,6 +70,9 @@
     </div>
 </div>
 
+{% include 'layouts/Footer.html' %}
+
 <script src="{% static 'js/ProductsV.js' %}"></script>
 <script src="{% static 'js/Carrusel.js' %}"></script>
+<script src="{% static 'js/index.js' %}"></script>
 {% endblock %}

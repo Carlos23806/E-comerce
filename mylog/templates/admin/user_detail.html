@@ -1,0 +1,126 @@
+{% extends 'layouts/HeaderP.html' %}
+{% load static %}
+
+{% block title %}Detalles de Usuario{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+    <div class="header-actions">
+        <h2>Detalles del Usuario</h2>
+        <a href="{% url 'mylog:admin_users' %}" class="btn-back">Volver a la lista</a>
+    </div>
+    
+    <div class="search-container">
+        <input type="text" id="userSearch" placeholder="Buscar usuario..." class="search-input">
+    </div>
+
+    <div class="users-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr class="user-row">
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.name }} {{ user.last_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{% if user.role == 1 %}Cliente{% else %}Administrador{% endif %}</td>
+                    <td class="actions">
+                        <a href="{% url 'mylog:admin_user_detail' user.id %}" class="btn-edit">Ver/Editar</a>
+                        <form method="POST" action="{% url 'mylog:admin_user_delete' user.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete" onclick="return confirm('¿Estás seguro de eliminar este usuario?')">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="user-form">
+            <div class="form-group">
+                <label>Nombre:</label>
+                <input type="text" name="name" value="{{ target_user.name }}">
+            </div>
+            <div class="form-group">
+                <label>Apellido:</label>
+                <input type="text" name="last_name" value="{{ target_user.last_name }}">
+            </div>
+            <div class="form-group">
+                <label>Username:</label>
+                <input type="text" name="username" value="{{ target_user.username }}">
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="email" value="{{ target_user.email }}">
+            </div>
+            <div class="form-group">
+                <label>Dirección:</label>
+                <input type="text" name="address" value="{{ target_user.address }}">
+            </div>
+            <div class="form-group">
+                <label>Rol:</label>
+                <select name="role">
+                    <option value="1" {% if target_user.role == 1 %}selected{% endif %}>Cliente</option>
+                    <option value="2" {% if target_user.role == 2 %}selected{% endif %}>Administrador</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nueva Contraseña:</label>
+                <input type="password" name="password" placeholder="Dejar vacío para mantener actual">
+            </div>
+            <div class="form-group">
+                <label>Imagen de Perfil:</label>
+                <img src="{{ target_user.imgs.url }}" alt="Imagen actual" style="width: 100px;">
+                <input type="file" name="imgs">
+            </div>
+        </div>
+        <button type="submit" class="btn-save">Guardar Cambios</button>
+    </form>
+
+    <div class="user-products">
+        <h3>Productos del Usuario</h3>
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <img src="{{ product.imgs.url }}" alt="{{ product.name }}">
+                <h4>{{ product.name }}</h4>
+                <p>Stock: {{ product.stock }}</p>
+                <p>Precio: ${{ product.price }}</p>
+            </div>
+            {% empty %}
+            <p>Este usuario no tiene productos registrados.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('userSearch').addEventListener('input', function(e) {
+    const searchText = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.user-row');
+    
+    rows.forEach(row => {
+        const username = row.querySelector('td:first-child').textContent.toLowerCase();
+        const name = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        const email = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+        
+        if (username.includes(searchText) || name.includes(searchText) || email.includes(searchText)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

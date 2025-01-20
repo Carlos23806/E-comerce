@@ -1,0 +1,25 @@
+{%load static%}
+
+{%block footer%}
+<footer>
+    <head>
+        <link rel="stylesheet" href="{% static 'styles/Footer.css' %}">
+    </head>
+    <div class="footer-content">
+      <div class="info-footer contact-info">
+        <h3>Contacto</h3>
+        <p>Telefono: +123456789</p>
+        <p>Email: ecomercec@gmail.com</p>
+      </div>
+      <div class="info-footer useful-links">
+        <h3>Redes Sociales</h3>
+        <ul>
+            <li><img src="{% static 'icons/Svg/Redes/whatsapp.svg' %}" alt="WhatsApp Icon" class="whatsappIcon" />Whatsapp: +1234566789</li>
+          <li><img src="{% static 'icons/Svg/Redes/instagram.svg' %}" alt="instagram" class="instagramIcon">Instagram</img></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+{%endblock%}
+  

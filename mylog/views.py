@@ -264,3 +264,115 @@ def remove_from_cart(request, item_id):
     cart_item.delete()
     messages.success(request, 'Producto eliminado del carrito')
     return redirect('mylog:cart')
+
+@login_required(login_url='mylog:login_register')
+def admin_users(request):
+    if request.user.role != 2:
+        messages.error(request, 'No tienes permisos de administrador')
+        return redirect('mylog:home')
+    users = User.objects.exclude(id=request.user.id).order_by('id')
+    return render(request, 'admin/User_list.html', {'users': users})
+
+@login_required(login_url='mylog:login_register')
+def admin_user_detail(request, user_id):
+    if request.user.role != 2:
+        messages.error(request, 'No tienes permisos de administrador')
+        return redirect('mylog:home')
+    user = get_object_or_404(User, id=user_id)
+    products = Product.objects.filter(user=user)
+    return render(request, 'admin/User_detail.html', {
+        'target_user': user,
+        'products': products
+    })
+
+@login_required(login_url='mylog:login_register')
+def admin_user_edit(request, user_id):
+    if request.user.role != 2:
+        messages.error(request, 'No tienes permisos de administrador')
+        return redirect('mylog:home')
+        
+    user_to_edit = get_object_or_404(User, id=user_id)
+    if request.method == 'POST':
+        try:
+            user_to_edit.name = request.POST.get('name')
+            user_to_edit.last_name = request.POST.get('last_name')
+            user_to_edit.username = request.POST.get('username')
+            user_to_edit.email = request.POST.get('email')
+            user_to_edit.address = request.POST.get('address')
+            user_to_edit.role = int(request.POST.get('role', 1))
+            
+            if 'imgs' in request.FILES:
+                user_to_edit.imgs = request.FILES['imgs']
+                
+            password = request.POST.get('password')
+            if password:
+                user_to_edit.password = make_password(password)
+                
+            user_to_edit.save()
+            messages.success(request, 'Usuario actualizado exitosamente')
+            return redirect('mylog:admin_users')
+        except Exception as e:
+            messages.error(request, f'Error al actualizar usuario: {str(e)}')
+            return redirect('mylog:admin_user_detail', user_id=user_id)
+    
+    return render(request, 'admin/User_detail.html', {
+        'target_user': user_to_edit,
+        'products': Product.objects.filter(user=user_to_edit)
+    })
+
+@login_required(login_url='mylog:login_register')
+def admin_user_delete(request, user_id):
+    if request.user.role != 2:
+        messages.error(request, 'No tienes permisos de administrador')
+        return redirect('mylog:home')
+        
+    user = get_object_or_404(User, id=user_id)
+    user.delete()
+    messages.success(request, 'Usuario eliminado exitosamente')
+    return redirect('mylog:admin_users')
+
+@login_required(login_url='mylog:login_register')
+def admin_product_edit(request, user_id, product_id):
+    if request.user.role != 2:
+        messages.error(request, 'No tienes permisos de administrador')
+        return redirect('mylog:home')
+    
+    product = get_object_or_404(Product, id=product_id, user_id=user_id)
+    
+    if request.method == 'POST':
+        try:
+            product.name = request.POST.get('name')
+            product.description = request.POST.get('description')
+            product.price = Decimal(request.POST.get('price'))
+            product.stock = int(request.POST.get('stock'))
+            product.features = request.POST.get('features')
+            
+            if 'imgs' in request.FILES:
+                product.imgs = request.FILES['imgs']
+                
+            product.save()
+            messages.success(request, 'Producto actualizado exitosamente')
+            return redirect('mylog:admin_user_detail', user_id=user_id)
+        except Exception as e:
+            messages.error(request, f'Error al actualizar producto: {str(e)}')
+            
+    return render(request, 'admin/user_product.html', {'product': product})
+
+@login_required(login_url='mylog:login_register')
+def admin_product_delete(request, user_id, product_id):
+    if request.user.role != 2:
+        messages.error(request, 'No tienes permisos de administrador')
+        return redirect('mylog:home')
+    
+    product = get_object_or_404(Product, id=product_id, user_id=user_id)
+    try:
+        product.delete()
+        messages.success(request, 'Producto eliminado exitosamente')
+    except Exception as e:
+        messages.error(request, f'Error al eliminar producto: {str(e)}')
+        
+    return redirect('mylog:admin_user_detail', user_id=user_id)
+
+def view_product(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+    return render(request, 'pages/viewP.html', {'product': product})

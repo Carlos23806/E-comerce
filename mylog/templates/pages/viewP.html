@@ -1,0 +1,66 @@
+{% extends 'layouts/Headers.html' %}
+{% load static %}
+
+{% block content %}
+<head>
+    <link rel="stylesheet" href="{% static 'styles/viewP.css' %}">
+</head>
+
+<div class="product-detail">
+    <div class="nav-actions">
+        <a href="{% url 'mylog:home' %}" class="back-to-catalog">
+            <img src="{% static 'icons/Svg/Return.svg' %}" alt="Regresar">
+            Volver al Catálogo
+        </a>
+    </div>
+
+    <div class="product-container">
+        <div class="product-image">
+            <img src="{{ product.imgs.url }}" alt="{{ product.name }}">
+        </div>
+        
+        <div class="product-info">
+            <h1 class="product-title">{{ product.name }}</h1>
+            <div class="product-meta">
+                <p class="price">Precio: ${{ product.price }}</p>
+                <p class="stock {% if product.stock < 10 %}low-stock{% endif %}">
+                    Stock disponible: {{ product.stock }}
+                </p>
+            </div>
+            
+            <div class="product-description">
+                <h3>Descripción</h3>
+                <p>{{ product.description }}</p>
+            </div>
+            
+            <div class="product-features">
+                <h3>Características</h3>
+                <p>{{ product.features }}</p>
+            </div>
+            
+            <div class="seller-info">
+                <h3>Vendedor</h3>
+                <p>{{ product.user.name }} {{ product.user.last_name }}</p>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="purchase-actions">
+                <form action="{% url 'mylog:add_to_cart' product.id %}" method="POST" class="purchase-form">
+                    {% csrf_token %}
+                    <div class="quantity-selector">
+                        <label for="quantity">Cantidad:</label>
+                        <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                    </div>
+                    <div class="action-buttons">
+                        <button type="submit" class="add-to-cart-btn">
+                            <img src="{% static 'icons/Svg/Cart.svg' %}" alt="Cart">
+                            Añadir al Carrito
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
