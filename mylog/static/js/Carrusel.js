@@ -51,7 +51,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Inicialización con más logging
     console.log('Iniciando carrusel...');
     console.log('Imágenes encontradas:', backgroundImages);
     

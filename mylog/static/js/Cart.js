@@ -79,7 +79,7 @@ async function processCheckout() {
         if (data.success) {
             showModalMessage('¡Compra realizada con éxito!', 'success');
             setTimeout(() => {
-                window.location.href = '/';  // Redirigir a la página principal
+                window.location.href = '/';  
             }, 2000);
         } else {
             showModalMessage(data.message || 'Error al procesar la compra', 'error');
@@ -94,9 +94,7 @@ async function processCheckout() {
     }
 }
 
-// Inicialización cuando el DOM está cargado
 document.addEventListener('DOMContentLoaded', function() {
-    // Inicializar controladores de cantidad
     const quantityInputs = document.querySelectorAll('.quantity-control input');
     quantityInputs.forEach(input => {
         input.addEventListener('change', () => updateCartItem(input));
@@ -109,7 +107,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const confirmCheckoutBtn = document.getElementById('confirmCheckout');
     const cancelCheckoutBtn = document.getElementById('cancelCheckout');
 
-    // Evento para abrir el modal
     if (checkoutBtn) {
         checkoutBtn.addEventListener('click', () => {
             modal.style.display = 'block';
@@ -117,33 +114,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Evento para cerrar el modal con la X
     if (closeModalBtn) {
         closeModalBtn.addEventListener('click', () => {
             modal.style.display = 'none';
         });
     }
 
-    // Evento para el botón cancelar
     if (cancelCheckoutBtn) {
         cancelCheckoutBtn.addEventListener('click', () => {
             modal.style.display = 'none';
         });
     }
 
-    // Evento para el botón confirmar
     if (confirmCheckoutBtn) {
         confirmCheckoutBtn.addEventListener('click', processCheckout);
     }
 
-    // Cerrar modal al hacer clic fuera de él
     window.addEventListener('click', (event) => {
         if (event.target == modal) {
             modal.style.display = 'none';
         }
     });
 
-    // Validación de cantidades
+
     quantityInputs.forEach(input => {
         input.addEventListener('input', function() {
             const max = parseInt(this.getAttribute('max'));
@@ -151,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (value > max) {
                 this.value = max;
-                alert(`Solo hay ${max} unidades disponibles`);  // Corrección aquí
+                alert(`Solo hay ${max} unidades disponibles`);  
             } else if (value < 1) {
                 this.value = 1;
             }

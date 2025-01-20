@@ -4,7 +4,6 @@ from decimal import Decimal
 from django.db import models
 import os
 
-# Extender el modelo User para incluir el rol y la dirección
 class User(AbstractUser):
     name = models.CharField(max_length=100, default="Sin nombre")
     last_name = models.CharField(max_length=150)
@@ -35,7 +34,6 @@ class User(AbstractUser):
         return self.username
 
 
-# Modelo de Producto
 class Product(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='products')
     name = models.CharField(max_length=150)
@@ -55,8 +53,6 @@ class Product(models.Model):
         super().delete(*args, **kwargs)
 
 
-
-# Modelo de Categoría
 class Category(models.Model):
     name = models.CharField(max_length=150)
     description = models.TextField()
@@ -65,8 +61,6 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
-
-# Modelo de Carrito
 class Cart(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
@@ -81,8 +75,6 @@ class Cart(models.Model):
     def total_price(self):
         return self.product.price * self.quantity
 
-
-# Modelo de Pago
 class Payment(models.Model):
     class PaymentMethod(models.TextChoices):
         CREDIT_CARD = 'CC', 'Credit Card'

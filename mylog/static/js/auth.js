@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const showRegisterBtn = document.getElementById('showRegister');
     const showLoginBtn = document.getElementById('showLogin');
 
-    // Función para cambiar entre formularios
     function switchForm(showRegister) {
         if (showRegister) {
             loginContainer.style.transform = 'translateX(-100%)';
@@ -15,11 +14,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Event listeners para los botones de cambio
     showRegisterBtn.addEventListener('click', () => switchForm(true));
     showLoginBtn.addEventListener('click', () => switchForm(false));
 
-    // Lógica de validación para la primera sección
     const continueBtn = document.getElementById('continueBtn');
     const section1 = document.getElementById('section1');
     const section2 = document.getElementById('section2');
@@ -33,8 +30,6 @@ document.addEventListener('DOMContentLoaded', function() {
             alert('Por favor, complete todos los campos.');
             return;
         }
-
-        // Ocultar la sección 1 y mostrar la sección 2
         section1.style.display = 'none';
         section2.style.display = 'block';
     });

@@ -1,10 +1,8 @@
-// Smooth scroll para el botón explorar
 document.getElementById('exploreBtn').addEventListener('click', function() {
     const productSection = document.getElementById('productContainer');
     productSection.scrollIntoView({ behavior: 'smooth' });
 });
 
-// Búsqueda de productos
 document.getElementById('productSearch').addEventListener('input', function(e) {
     const searchText = e.target.value.toLowerCase();
     const cards = document.querySelectorAll('.card');

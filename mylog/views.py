@@ -22,7 +22,6 @@ def login_view(request):
         email = request.POST.get('email')
         password = request.POST.get('password')
         
-        # Debug: Imprimir información de la solicitud
         print("==== Debug Info ====")
         print(f"Método: {request.method}")
         print(f"Email recibido: {email}")
@@ -35,7 +34,6 @@ def login_view(request):
             return redirect('mylog:login_register')
         
         try:
-            # Primero verificar si el usuario existe
             try:
                 user = User.objects.get(email=email)
                 print(f"Usuario encontrado: {user.username}")
@@ -44,10 +42,9 @@ def login_view(request):
                 messages.error(request, 'Email o contraseña incorrectos')
                 return redirect('mylog:login_register')
             
-            # Intentar autenticación
             authenticated_user = authenticate(
                 request,
-                username=email,  # EMAIL como username
+                username=email, 
                 password=password
             )
             
@@ -229,7 +226,6 @@ def process_checkout(request):
         try:
             cart_items = Cart.objects.filter(user=request.user, active=True)
             
-            # Actualizar el stock de cada producto
             for item in cart_items:
                 product = item.product
                 if product.stock >= item.quantity:
@@ -241,7 +237,6 @@ def process_checkout(request):
                         'message': f'Stock insuficiente para {product.name}'
                     })
             
-            # Desactivar los items del carrito
             cart_items.update(active=False)
             
             return JsonResponse({
