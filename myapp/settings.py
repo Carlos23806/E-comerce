@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-0_!y^0vc=t=aj_u=s+mm6y!(3_@-9wfjmhvzt___vad&gk5o2q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['krlox.pythonanywhere.com', 'www.krlox.pythonanywhere.com']
+ALLOWED_HOSTS = ['krlox.pythonanywhere.com', 'www.krlox.pythonanywhere.com', 'localhost']
 
 
 # Application definition
