@@ -24,6 +24,7 @@ urlpatterns = [
     path('cart/', views.cart_view, name='cart'),
     path('cart/add/<int:product_id>/', views.add_to_cart, name='add_to_cart'),
     path('cart/update/', views.update_cart, name='update_cart'),
+    path('cart/checkout/', views.checkout_view, name='checkout'),
     path('cart/remove/<int:item_id>/', views.remove_from_cart, name='remove_from_cart'),
     path('product/<int:product_id>/', views.view_product, name='view_product'),
     path('panel/users/', views.admin_users, name='admin_users'),

@@ -1,4 +1,4 @@
-{% extends 'layouts/HeaderP.html' %}
+{% extends 'mylog/layouts/HeaderP.html' %}
 {% load static %}
 
 {% block title %}Detalles de Usuario{% endblock %}
@@ -91,7 +91,7 @@
                     <button type="submit" class="btn-delete">Eliminar</button>
                 </form>
             </div>
-            
+
             {% empty %}
             <p>Este usuario no tiene productos registrados.</p>
             {% endfor %}

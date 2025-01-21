@@ -19,10 +19,10 @@ function updateCartItem(input) {
     const itemId = input.name.split('-')[1];
     const quantity = input.value;
     const csrfToken = getCookie('csrftoken');
-    
+
     input.parentElement.classList.add('updating');
-    
-    fetch('/cart/update/', {
+
+    fetch('cart/update/', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -38,8 +38,8 @@ function updateCartItem(input) {
         if (data.success) {
             const itemTotal = input.closest('.item-details').querySelector('.total');
             const cartTotal = document.querySelector('.cart-total h3');
-            itemTotal.textContent = `Total: $${data.item_total}`; 
-            cartTotal.textContent = `Total: $${data.cart_total}`; 
+            itemTotal.textContent = `Total: $${data.item_total}`;
+            cartTotal.textContent = `Total: $${data.cart_total}`;
             const formattedItemTotal = new Intl.NumberFormat('es-CO').format(data.item_total);
             const formattedCartTotal = new Intl.NumberFormat('es-CO').format(data.cart_total);
             itemTotal.textContent = `Total: $${formattedItemTotal} COP`;
@@ -63,7 +63,7 @@ function showModalMessage(message, type) {
 async function processCheckout() {
     const confirmButton = document.getElementById('confirmCheckout');
     const cancelButton = document.getElementById('cancelCheckout');
-    
+
     try {
         confirmButton.disabled = true;
         cancelButton.disabled = true;
@@ -79,11 +79,11 @@ async function processCheckout() {
         });
 
         const data = await response.json();
-        
+
         if (data.success) {
             showModalMessage('¡Compra realizada con éxito!', 'success');
             setTimeout(() => {
-                window.location.href = '/';  
+                window.location.href = '/';
             }, 2000);
         } else {
             showModalMessage(data.message || 'Error al procesar la compra', 'error');
@@ -145,10 +145,10 @@ document.addEventListener('DOMContentLoaded', function() {
         input.addEventListener('input', function() {
             const max = parseInt(this.getAttribute('max'));
             const value = parseInt(this.value);
-            
+
             if (value > max) {
                 this.value = max;
-                alert(`Solo hay ${max} unidades disponibles`);  
+                alert(`Solo hay ${max} unidades disponibles`);
             } else if (value < 1) {
                 this.value = 1;
             }

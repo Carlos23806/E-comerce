@@ -60,7 +60,7 @@ TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
-            BASE_DIR / 'templates',  # Añade esta línea
+            os.path.join(BASE_DIR, 'mylog', 'templates'),  # Ajusta esta línea
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -73,6 +73,8 @@ TEMPLATES = [
         },
     },
 ]
+
+
 
 WSGI_APPLICATION = 'myapp.wsgi.application'
 
@@ -87,7 +89,7 @@ DATABASES = {
     }
 }
 
-SESSION_ENGINE = 'django.contrib.sessions.backends.db'  
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 LOGIN_URL = 'mylog:login_register'
 
 

@@ -1,4 +1,4 @@
-{% extends 'layouts/Headers.html' %}
+{% extends 'mylog/layouts/Headers.html' %}
 {% load static %}
 
 {% block content %}
@@ -18,7 +18,7 @@
         <div class="product-image">
             <img src="{{ product.imgs.url }}" alt="{{ product.name }}">
         </div>
-        
+
         <div class="product-info">
             <h1 class="product-title">{{ product.name }}</h1>
             <div class="product-meta">
@@ -27,17 +27,17 @@
                     Stock disponible: {{ product.stock }}
                 </p>
             </div>
-            
+
             <div class="product-description">
                 <h3>Descripción</h3>
                 <p>{{ product.description }}</p>
             </div>
-            
+
             <div class="product-features">
                 <h3>Características</h3>
                 <p>{{ product.features }}</p>
             </div>
-            
+
             <div class="seller-info">
                 <h3>Vendedor</h3>
                 <p>{{ product.user.name }} {{ product.user.last_name }}</p>
