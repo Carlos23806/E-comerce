@@ -10,12 +10,12 @@ import json
 
 def home(request):
     products = Product.objects.all()  
-    return render(request, 'index.html', {'products': products})
+    return render(request, 'mylog/index.html', {'products': products})
 
 def login_register_view(request):
     if request.user.is_authenticated:
         return redirect('mylog:home') 
-    return render(request, 'auth/login_register.html')  
+    return render(request, 'mylog/auth/login_register.html')  
 
 def login_view(request):
     if request.method == 'POST':
@@ -139,13 +139,13 @@ def addProduct(request):
         except Exception as e:
             messages.error(request, f'Error al registrar el producto: {str(e)}')
             return redirect('mylog:addproduct') 
-    return render(request, 'pages/FormProduct.html')
+    return render(request, 'mylog/pages/FormProduct.html')
 
 @login_required(login_url='mylog:login_register') 
 def userP(request, name):
     user = get_object_or_404(User, username=name) 
     users = User.objects.all() 
-    return render(request, 'pages/UserP.html', {'user': user, 'users': users})
+    return render(request, 'mylog/pages/UserP.html', {'user': user, 'users': users})
 
 @login_required(login_url='mylog:login_register')
 def profile_view(request):
@@ -156,7 +156,7 @@ def user_info(request):
     context = {
         'user': request.user
     }
-    return render(request, 'pages/UserP.html', context)
+    return render(request, 'mylog/pages/UserP.html', context)
 
 @login_required(login_url='mylog:login_register')
 def user_products(request):
@@ -165,7 +165,7 @@ def user_products(request):
         'products': products,
         'user': request.user
     }
-    return render(request, 'pages/ProductP.html', context)
+    return render(request, 'mylog/pages/ProductP.html', context)
 
 @login_required(login_url='mylog:login_register')
 def update_user(request):
@@ -203,7 +203,7 @@ def edit_product(request, product_id):
         product.save()
         messages.success(request, 'Producto actualizado con éxito')
         return redirect('mylog:user_products')
-    return render(request, 'pages/ProductPM.html', {'product': product})
+    return render(request, 'mylog/pages/ProductPM.html', {'product': product})
 
 @login_required(login_url='mylog:login_register')
 def delete_product(request, product_id):
@@ -218,7 +218,7 @@ def delete_product(request, product_id):
 def cart_view(request):
     cart_items = Cart.objects.filter(user=request.user, active=True)
     total_price = sum(item.total_price() for item in cart_items)
-    return render(request, 'pages/Cart.html', {
+    return render(request, 'mylog/pages/Cart.html', {
         'cart_items': cart_items,
         'total_price': total_price
     })
@@ -240,7 +240,6 @@ def process_checkout(request):
                         'message': f'Stock insuficiente para {item.product.name}'
                     })
             
-            # Actualizar stock y marcar items como inactivos
             for item in cart_items:
                 item.product.stock -= item.quantity
                 item.product.save()
@@ -304,7 +303,7 @@ def view_product(request, product_id):
             active=True
         ).exists()
         
-    return render(request, 'pages/viewP.html', context)
+    return render(request, 'mylog/pages/viewP.html', context)
 
 @login_required(login_url='mylog:login_register')
 def update_cart(request):
@@ -358,7 +357,7 @@ def admin_users(request):
         messages.error(request, 'No tienes permisos de administrador')
         return redirect('mylog:home')
     users = User.objects.exclude(id=request.user.id).order_by('id')
-    return render(request, 'admin/User_list.html', {'users': users})
+    return render(request, 'mylog/admin/User_list.html', {'users': users})
 
 
 @login_required(login_url='mylog:login_register')
@@ -408,7 +407,7 @@ def admin_user_detail(request, user_id):
         except Exception as e:
             messages.error(request, f'Error al actualizar usuario: {str(e)}')
     
-    return render(request, 'admin/User_detail.html', {
+    return render(request, 'mylog/admin/User_detail.html', {
         'target_user': user,
         'products': products
     })
@@ -443,7 +442,7 @@ def admin_user_edit(request, user_id):
             messages.error(request, f'Error al actualizar usuario: {str(e)}')
             return redirect('mylog:admin_user_detail', user_id=user_id)
     
-    return render(request, 'admin/User_detail.html', {
+    return render(request, 'mylog/admin/User_detail.html', {
         'target_user': user_to_edit,
         'products': Product.objects.filter(user=user_to_edit)
     })
@@ -485,7 +484,7 @@ def admin_product_edit(request, user_id, product_id):
         except Exception as e:
             messages.error(request, f'Error al actualizar el producto: {str(e)}')
             
-    return render(request, 'admin/user_product.html', {
+    return render(request, 'mylog/admin/user_product.html', {
         'product': product,
         'user_id': user_id
     })
