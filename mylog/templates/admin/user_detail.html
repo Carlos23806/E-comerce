@@ -85,8 +85,8 @@
                 <h4>{{ product.name }}</h4>
                 <p>Stock: {{ product.stock }}</p>
                 <p>Precio: ${{ product.price }}</p>
-                <a href="{% url 'mylog:admin_product_edit' %}" class="btn-edit">Modificar</a>
-                <form action="{% url 'mylog:admin_product_delete' %}" method="POST" class="product-actions">
+                <a href="{% url 'mylog:admin_product_edit' target_user.id product.id %}" class="btn-edit">Modificar</a>
+                <form action="{% url 'mylog:admin_product_delete' target_user.id product.id %}" method="POST" class="product-actions">
                     {% csrf_token %}
                     <button type="submit" class="btn-delete">Eliminar</button>
                 </form>

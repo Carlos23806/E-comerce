@@ -30,13 +30,8 @@ urlpatterns = [
     path('panel/user/<int:user_id>/detail/', views.admin_user_detail, name='admin_user_detail'),
     path('panel/user/<int:user_id>/edit/', views.admin_user_edit, name='admin_user_edit'),
     path('panel/user/<int:user_id>/delete/', views.admin_user_delete, name='admin_user_delete'),
-    path('panel/user/<int:user_id>/product/<int:product_id>/edit/', 
-        views.admin_product_edit, 
-        name='admin_product_edit'),
-    path('panel/user/<int:user_id>/product/<int:product_id>/delete/', 
-        views.admin_product_delete, 
-        name='admin_product_delete'),
-    path('cart/checkout/', views.process_checkout, name='process_checkout'),
+    path('panel/user/<int:user_id>/product/<int:product_id>/edit/', views.admin_product_edit, name='admin_product_edit'),
+    path('panel/user/<int:user_id>/product/<int:product_id>/delete/', views.admin_product_delete, name='admin_product_delete'),
 ]
 
 if settings.DEBUG:

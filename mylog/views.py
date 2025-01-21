@@ -218,26 +218,34 @@ def delete_product(request, product_id):
 def cart_view(request):
     cart_items = Cart.objects.filter(user=request.user, active=True)
     total_price = sum(item.total_price() for item in cart_items)
-    return render(request, 'pages/Cart.html', {'cart_items': cart_items, 'total_price': total_price})
+    return render(request, 'pages/Cart.html', {
+        'cart_items': cart_items,
+        'total_price': total_price
+    })
 
 @login_required(login_url='mylog:login_register')
 def process_checkout(request):
+    """
+    Vista para procesar la compra
+    """
     if request.method == 'POST':
         try:
             cart_items = Cart.objects.filter(user=request.user, active=True)
             
+            # Verificar stock suficiente
             for item in cart_items:
-                product = item.product
-                if product.stock >= item.quantity:
-                    product.stock -= item.quantity
-                    product.save()
-                else:
+                if item.product.stock < item.quantity:
                     return JsonResponse({
                         'success': False,
-                        'message': f'Stock insuficiente para {product.name}'
+                        'message': f'Stock insuficiente para {item.product.name}'
                     })
             
-            cart_items.update(active=False)
+            # Actualizar stock y marcar items como inactivos
+            for item in cart_items:
+                item.product.stock -= item.quantity
+                item.product.save()
+                item.active = False
+                item.save()
             
             return JsonResponse({
                 'success': True,
@@ -249,7 +257,7 @@ def process_checkout(request):
                 'success': False,
                 'message': str(e)
             })
-            
+    
     return JsonResponse({
         'success': False,
         'message': 'Método no permitido'
@@ -260,14 +268,43 @@ def process_checkout(request):
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     quantity = int(request.POST.get('quantity', 1))
-    cart_item, created = Cart.objects.get_or_create(user=request.user, product=product, active=True)
+    
+    if quantity > product.stock:
+        messages.error(request, 'No hay suficiente stock disponible')
+        return redirect('mylog:view_product', product_id=product_id)
+        
+    cart_item, created = Cart.objects.get_or_create(
+        user=request.user,
+        product=product,
+        active=True,
+        defaults={'quantity': quantity}
+    )
+    
     if not created:
         cart_item.quantity += quantity
-    else:
-        cart_item.quantity = quantity
-    cart_item.save()
+        if cart_item.quantity > product.stock:
+            messages.error(request, 'No hay suficiente stock disponible')
+            return redirect('mylog:view_product', product_id=product_id)
+        cart_item.save()
+        
     messages.success(request, 'Producto añadido al carrito')
     return redirect('mylog:cart')
+
+def view_product(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+    context = {
+        'product': product,
+        'is_in_cart': False
+    }
+    
+    if request.user.is_authenticated:
+        context['is_in_cart'] = Cart.objects.filter(
+            user=request.user,
+            product=product,
+            active=True
+        ).exists()
+        
+    return render(request, 'pages/viewP.html', context)
 
 @login_required(login_url='mylog:login_register')
 def update_cart(request):
@@ -277,19 +314,36 @@ def update_cart(request):
         quantity = int(data.get('quantity'))
         
         cart_item = get_object_or_404(Cart, id=item_id, user=request.user, active=True)
-        if quantity > 0 and quantity <= cart_item.product.stock:
-            cart_item.quantity = quantity
-            cart_item.save()
-            
-            cart_items = Cart.objects.filter(user=request.user, active=True)
-            total_price = sum(item.total_price() for item in cart_items)
-            
+        
+        if quantity <= 0:
+            cart_item.delete()
             return JsonResponse({
                 'success': True,
-                'item_total': cart_item.total_price(),
-                'cart_total': total_price
+                'deleted': True,
+                'message': 'Item eliminado del carrito'
             })
-    return JsonResponse({'success': False})
+            
+        if quantity > cart_item.product.stock:
+            return JsonResponse({
+                'success': False,
+                'message': 'Stock insuficiente'
+            })
+            
+        cart_item.quantity = quantity
+        cart_item.save()
+        
+        # Recalcular totales
+        cart_items = Cart.objects.filter(user=request.user, active=True)
+        total_price = sum(item.total_price() for item in cart_items)
+        
+        return JsonResponse({
+            'success': True,
+            'item_total': cart_item.total_price(),
+            'cart_total': total_price,
+            'deleted': False
+        })
+        
+    return JsonResponse({'success': False, 'message': 'Método no permitido'})
 
 @login_required(login_url='mylog:login_register')
 def remove_from_cart(request, item_id):
@@ -306,13 +360,54 @@ def admin_users(request):
     users = User.objects.exclude(id=request.user.id).order_by('id')
     return render(request, 'admin/User_list.html', {'users': users})
 
+
 @login_required(login_url='mylog:login_register')
 def admin_user_detail(request, user_id):
     if request.user.role != 2:
         messages.error(request, 'No tienes permisos de administrador')
         return redirect('mylog:home')
+        
     user = get_object_or_404(User, id=user_id)
     products = Product.objects.filter(user=user)
+    
+    if request.method == 'POST':
+        try:
+            # Verificar nombre de usuario único
+            new_username = request.POST.get('username')
+            if User.objects.exclude(id=user_id).filter(username=new_username).exists():
+                messages.error(request, 'Este nombre de usuario ya está en uso')
+                return redirect('mylog:admin_user_detail', user_id=user_id)
+
+            # Verificar email único
+            new_email = request.POST.get('email')
+            if User.objects.exclude(id=user_id).filter(email=new_email).exists():
+                messages.error(request, 'Este email ya está registrado')
+                return redirect('mylog:admin_user_detail', user_id=user_id)
+
+            # Actualizar datos básicos
+            user.name = request.POST.get('name')
+            user.last_name = request.POST.get('last_name')
+            user.username = new_username
+            user.email = new_email
+            user.address = request.POST.get('address')
+            user.role = int(request.POST.get('role', 1))
+
+            # Actualizar contraseña si se proporciona una nueva
+            password = request.POST.get('password')
+            if password:
+                user.password = make_password(password)
+
+            # Actualizar imagen si se proporciona una nueva
+            if 'imgs' in request.FILES:
+                user.imgs = request.FILES['imgs']
+
+            user.save()
+            messages.success(request, 'Usuario actualizado exitosamente')
+            return redirect('mylog:admin_users')
+
+        except Exception as e:
+            messages.error(request, f'Error al actualizar usuario: {str(e)}')
+    
     return render(request, 'admin/User_detail.html', {
         'target_user': user,
         'products': products
@@ -366,19 +461,12 @@ def admin_user_delete(request, user_id):
 
 @login_required(login_url='mylog:login_register')
 def admin_product_edit(request, user_id, product_id):
-    # Verificar que el usuario tiene permisos de admin
     if request.user.role != 2:
         messages.error(request, 'No tienes permisos de administrador')
         return redirect('mylog:home')
 
-    # Obtener el producto correspondiente al product_id y al user_id
-    try:
-        product = get_object_or_404(Product, id=product_id, user_id=user_id)
-    except Product.DoesNotExist:
-        messages.error(request, 'Producto no encontrado o no perteneciente al usuario.')
-        return redirect('mylog:admin_user_detail', user_id=user_id)
-
-    # Procesar la actualización del producto
+    product = get_object_or_404(Product, id=product_id, user_id=user_id)
+    
     if request.method == 'POST':
         try:
             product.name = request.POST.get('name')
@@ -386,20 +474,21 @@ def admin_product_edit(request, user_id, product_id):
             product.price = Decimal(request.POST.get('price'))
             product.stock = int(request.POST.get('stock'))
             product.features = request.POST.get('features')
-
-            # Si hay una imagen en el formulario, actualizarla
+            
             if 'imgs' in request.FILES:
                 product.imgs = request.FILES['imgs']
-
-            product.save()  # Guardar los cambios
+                
+            product.save()
             messages.success(request, 'Producto actualizado exitosamente')
             return redirect('mylog:admin_user_detail', user_id=user_id)
+            
         except Exception as e:
             messages.error(request, f'Error al actualizar el producto: {str(e)}')
-
-    # Si el formulario no es POST, renderizar la vista con el producto
-    return render(request, 'admin/user_product.html', {'product': product})
-
+            
+    return render(request, 'admin/user_product.html', {
+        'product': product,
+        'user_id': user_id
+    })
 
 
 @login_required(login_url='mylog:login_register')
@@ -407,7 +496,7 @@ def admin_product_delete(request, user_id, product_id):
     if request.user.role != 2:
         messages.error(request, 'No tienes permisos de administrador')
         return redirect('mylog:home')
-    
+        
     product = get_object_or_404(Product, id=product_id, user_id=user_id)
     try:
         product.delete()
@@ -416,7 +505,3 @@ def admin_product_delete(request, user_id, product_id):
         messages.error(request, f'Error al eliminar producto: {str(e)}')
         
     return redirect('mylog:admin_user_detail', user_id=user_id)
-
-def view_product(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
-    return render(request, 'pages/viewP.html', {'product': product})
